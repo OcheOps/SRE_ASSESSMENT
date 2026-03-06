@@ -1,0 +1,76 @@
+mode: deployment
+config:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+  processors:
+    memory_limiter:
+      check_interval: 1s
+      limit_percentage: 75
+      spike_limit_percentage: 15
+    batch:
+      send_batch_size: 10000
+      timeout: 10s
+    # Tail sampling configuration references the policies defined in sampling-policy.yaml
+    tail_sampling: 
+      decision_wait: 10s
+      num_traces: 100000
+      expected_new_traces_per_sec: 1000
+      policies:
+        - name: always_sample_errors
+          type: status_code
+          status_code:
+            status_codes: [ERROR]
+        - name: sample_latency_above_1s
+          type: latency
+          latency:
+            threshold_ms: 1000
+        - name: probabilistic_sample_10_percent
+          type: probabilistic
+          probabilistic:
+            sampling_percentage: 10
+  exporters:
+    otlp:
+      endpoint: "${ELASTIC_APM_SERVER_ENDPOINT}"
+      headers:
+        Authorization: "Bearer ${ELASTIC_APM_SECRET_TOKEN}"
+  service:
+    telemetry:
+      logs:
+        level: info
+      metrics:
+        address: 0.0.0.0:8888
+    extensions: [health_check, zpages]
+    pipelines:
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, tail_sampling, batch]
+        exporters: [otlp]
+      metrics:
+        receivers: [otlp]
+        processors: [memory_limiter, batch]
+        exporters: [otlp]
+      logs:
+        receivers: [otlp]
+        processors: [memory_limiter, batch]
+        exporters: [otlp]
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  zpages:
+    endpoint: 0.0.0.0:55679
+extraEnvs:
+  - name: ELASTIC_APM_SERVER_ENDPOINT
+    valueFrom:
+      secretKeyRef:
+        name: elastic-credentials
+        key: endpoint
+  - name: ELASTIC_APM_SECRET_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: elastic-credentials
+        key: secret_token

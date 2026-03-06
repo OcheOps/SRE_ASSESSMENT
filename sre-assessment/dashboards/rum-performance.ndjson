@@ -1,0 +1,1 @@
+{"attributes":{"title":"RUM Performance","description":"Browser vitals, CWV, and frontend load statistics","hits":0,"kibanaSavedObjectMeta":{"searchSourceJSON":"{\"query\":{\"language\":\"kuery\",\"query\":\"\"},\"filter\":[]}"}},"type":"dashboard","references":[],"migrationVersion":{"dashboard":"8.0.0"},"id":"rum-performance"}

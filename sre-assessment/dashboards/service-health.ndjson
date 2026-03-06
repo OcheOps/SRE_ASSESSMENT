@@ -1,0 +1,1 @@
+{"attributes":{"title":"Service Health (RED Metrics)","description":"Tracks Rate, Errors, and Duration for our instrumented services","hits":0,"kibanaSavedObjectMeta":{"searchSourceJSON":"{\"query\":{\"language\":\"kuery\",\"query\":\"\"},\"filter\":[]}"}},"type":"dashboard","references":[],"migrationVersion":{"dashboard":"8.0.0"},"id":"service-health"}

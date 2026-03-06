@@ -1,0 +1,23 @@
+# Tail-based sampling ONLY at gateway. Policy specification.
+tail_sampling:
+  decision_wait: 10s
+  num_traces: 100000
+  expected_new_traces_per_sec: 1000
+  policies:
+    # 1. Always sample traces containing an error
+    - name: always_sample_errors
+      type: status_code
+      status_code:
+        status_codes: [ERROR]
+    
+    # 2. Always sample traces that represent a high latency transaction (> 1000ms)
+    - name: sample_latency_above_1s
+      type: latency
+      latency:
+        threshold_ms: 1000
+
+    # 3. Probabilistic baseline sampling (e.g. 10% of all traffic) to get a general overview
+    - name: probabilistic_sample_10_percent
+      type: probabilistic
+      probabilistic:
+        sampling_percentage: 10

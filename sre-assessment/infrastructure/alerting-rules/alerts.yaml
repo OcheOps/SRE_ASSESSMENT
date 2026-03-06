@@ -1,0 +1,58 @@
+groups:
+  - name: Infrastructure Alerts
+    rules:
+      - alert: HostHighCPUUsage
+        expr: system.cpu.total.norm.pct > 0.90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host CPU > 90%"
+      
+      - alert: HostHighMemoryUsage
+        expr: system.memory.actual.used.pct > 0.90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host memory > 90%"
+          
+      - alert: PostgresHighConnections
+        expr: postgresql.database.connections > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Postgres approaches connection limits"
+      
+      - alert: PostgresLowCacheHit
+        expr: postgresql.database.blocks.hit_ratio < 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Postgres cache hit ratio < 85%"
+
+      - alert: RedisHighEvictions
+        expr: redis.info.stats.evicted_keys > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis evictions spiking"
+
+      - alert: NginxSpike5xx
+        expr: rate(nginx.access.responses{status=~"5.."}[5m]) > 10
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "NGINX 5xx Error Spike Detected (>10 errors/5m)"
+
+      - alert: CertExpiry
+        expr: tls.certificate.expiry.days < 14
+        for: 24h
+        labels:
+          severity: critical
+        annotations:
+          summary: "TLS certificate expiring in < 14 days"

@@ -1,0 +1,1 @@
+{"attributes":{"title":"Business Transactions Funnel","description":"Browse -> Add to Cart -> Checkout Flow metrics","hits":0,"kibanaSavedObjectMeta":{"searchSourceJSON":"{\"query\":{\"language\":\"kuery\",\"query\":\"\"},\"filter\":[]}"}},"type":"dashboard","references":[],"migrationVersion":{"dashboard":"8.0.0"},"id":"business-transactions"}
